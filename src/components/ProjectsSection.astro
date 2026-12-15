@@ -1,0 +1,110 @@
+---
+import ProjectCard from "./ProjectCard.astro";
+import { projects } from "../config";
+
+const filters = [
+  "All",
+  "Logistics",
+  "Procurement",
+  "Business Operations",
+  "Payments",
+  "E-commerce",
+  "Education",
+  "Freelance",
+];
+const caseStudies = projects.filter(project => project.caseStudy);
+const otherProjects = projects.filter(project => !project.caseStudy);
+---
+<section id="work" class="section" aria-labelledby="projects-heading">
+  <div class="section-heading">
+    <h2 id="projects-heading">Projects</h2>
+  </div>
+  <div class="project-toolbar" hidden>
+    <div class="project-filters" role="group" aria-label="Filter projects">
+      {filters.map(filter => (
+        <button type="button" data-filter={filter} aria-pressed={filter === "All"}>
+          {filter}
+        </button>
+      ))}
+    </div>
+    <p class="project-count" role="status">{projects.length} projects</p>
+  </div>
+
+  <section class="project-group" data-project-group aria-labelledby="case-studies-heading">
+    <h3 id="case-studies-heading">Case studies</h3>
+    <div class="case-study-list">
+      {caseStudies.map(project => <ProjectCard {...project} />)}
+    </div>
+  </section>
+
+  <section class="project-group" data-project-group aria-labelledby="other-projects-heading">
+    <h3 id="other-projects-heading">Other projects</h3>
+    <div class="other-project-list">
+      {otherProjects.map(project => <ProjectCard {...project} />)}
+    </div>
+  </section>
+</section>
+
+<script>
+  const work = document.getElementById("work");
+  const toolbar = work?.querySelector<HTMLElement>(".project-toolbar");
+  const count = toolbar?.querySelector(".project-count");
+
+  if (work && toolbar && count) {
+    const cards = Array.from(work.querySelectorAll<HTMLElement>(".project"));
+    const groups = Array.from(work.querySelectorAll<HTMLElement>("[data-project-group]"));
+    const buttons = Array.from(toolbar.querySelectorAll<HTMLButtonElement>("[data-filter]"));
+    toolbar.hidden = false;
+
+    buttons.forEach(button => {
+      button.addEventListener("click", () => {
+        const filter = button.dataset.filter;
+        if (!filter) return;
+
+        buttons.forEach(option => option.setAttribute("aria-pressed", String(option === button)));
+
+        cards.forEach(card => {
+          const categories = card.dataset.category?.split(" · ");
+          const matches = filter === "All" || card.dataset.engagement === filter || categories?.includes(filter);
+          card.hidden = !matches;
+        });
+
+        groups.forEach(group => {
+          group.hidden = !group.querySelector(".project:not([hidden])");
+        });
+
+        const visibleCount = cards.filter(card => !card.hidden).length;
+        count.textContent = `${visibleCount} ${visibleCount === 1 ? "project" : "projects"}`;
+      });
+    });
+  }
+</script>
+
+<style>
+  .project-group + .project-group {
+    margin-top: 48px;
+  }
+
+  .project-group[hidden] + .project-group {
+    margin-top: 0;
+  }
+
+  .case-study-list {
+    display: grid;
+    gap: 16px;
+  }
+
+  .other-project-list {
+    border-top: 1px solid var(--line);
+  }
+
+  @media (max-width: 760px) {
+    .project-group + .project-group {
+      margin-top: 36px;
+    }
+
+    .project-group[hidden] + .project-group {
+      margin-top: 0;
+    }
+  }
+</style>

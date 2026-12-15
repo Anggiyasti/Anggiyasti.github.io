@@ -1,0 +1,24 @@
+---
+import type { ResumeItem } from "../types/config";
+
+type Props = ResumeItem;
+
+const { title, company, date, desc } = Astro.props;
+---
+
+<div class="py-5 flex flex-col group-hover:opacity-60 hover:!opacity-100 transition-opacity">
+  <div class="flex items-center justify-between mb-3">
+    <div>
+      <h3 class="font-medium">{title}</h3>
+      <p class="text-sm opacity-60">{company.name}</p>
+    </div>
+    <p class="text-sm opacity-60">{date}</p>
+  </div>
+  {
+    desc && desc.length > 0 && (
+      <ul class="text-sm opacity-60 space-y-1 ml-0">
+        {desc.map((d) => <li class="list-disc list-inside">{d}</li>)}
+      </ul>
+    )
+  }
+</div>

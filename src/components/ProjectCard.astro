@@ -1,0 +1,266 @@
+---
+import type { Project } from "../types/config";
+
+type Props = Project;
+
+const {
+  title,
+  category,
+  description,
+  contribution,
+  contributionDetails,
+  technologies,
+  url,
+  role,
+  rolePeriod,
+  engagement,
+  caseStudy,
+} = Astro.props;
+
+const roleLabel = [role, engagement].filter(Boolean).join(" · ");
+---
+<article
+  class:list={["project", caseStudy ? "case-study" : "project-row"]}
+  data-category={category}
+  data-engagement={engagement}
+>
+  <div class="project-overview">
+    <p class="project-category">{category}</p>
+    <h4>{title}</h4>
+    {roleLabel && <p class="project-role">{roleLabel}</p>}
+    {rolePeriod && <p class="project-period">{rolePeriod}</p>}
+    {technologies.length > 0 && (
+      <ul class="project-stack" aria-label="Tech stack">
+        {technologies.map(technology => <li>{technology}</li>)}
+      </ul>
+    )}
+  </div>
+
+  <div class="project-story">
+    {caseStudy ? (
+      <div class="project-problem">
+        <h5>Problem</h5>
+        <p>{caseStudy.problem}</p>
+      </div>
+    ) : <p>{description}</p>}
+    {contribution && (
+      <div class="project-contribution">
+        <h5>My contribution</h5>
+        <p>{contribution}</p>
+        {contributionDetails && (
+          <details class="contribution-details">
+            <summary>
+              <span class="see-more">See more</span>
+              <span class="see-less">See less</span>
+              <span class="sr-only"> about my contribution to {title}</span>
+            </summary>
+            <p>{contributionDetails}</p>
+          </details>
+        )}
+      </div>
+    )}
+    {caseStudy && (
+      <div class="project-result">
+        <h5>Result</h5>
+        <p>{caseStudy.result}</p>
+      </div>
+    )}
+    {url && (
+      <a class="project-link text-link" href={url} target="_blank" rel="noopener noreferrer">Visit product website</a>
+    )}
+  </div>
+
+  {caseStudy && (
+    <figure class="project-diagram">
+      <figcaption>{caseStudy.diagram.title}</figcaption>
+      <ol class="flow-steps" role="list">
+        {caseStudy.diagram.steps.map(step => <li>{step}</li>)}
+      </ol>
+      <p>{caseStudy.diagram.description}</p>
+    </figure>
+  )}
+</article>
+
+<style>
+  .project {
+    display: grid;
+    gap: 18px 32px;
+    align-items: start;
+    min-width: 0;
+  }
+
+  .case-study {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    padding: clamp(18px, 3vw, 32px);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+
+  .case-study .project-overview {
+    grid-column: 1 / -1;
+  }
+
+  .project-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+    padding: 24px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .project-overview h4 {
+    margin: 0;
+    font-size: clamp(20px, 2.5vw, 28px);
+    font-weight: 640;
+    letter-spacing: -.035em;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .project-row h4 {
+    font-size: 19px;
+  }
+
+  .project-category {
+    margin: 0 0 4px;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 550;
+  }
+
+  .project-role,
+  .project-period {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .project-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .project-stack li {
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--bg);
+  }
+
+  .project-story {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .project-story h5 {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 650;
+  }
+
+  .project-story p,
+  .project-diagram p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .project-result {
+    padding: 10px 14px;
+    border-inline-start: 2px solid var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .contribution-details summary {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-height: 44px;
+    list-style: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 550;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .contribution-details summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .contribution-details[open] .see-more,
+  .contribution-details:not([open]) .see-less {
+    display: none;
+  }
+
+  .project-link {
+    justify-self: start;
+    min-height: 44px;
+    align-content: center;
+  }
+
+  .project-diagram {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 18px;
+    background: var(--subtle);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  .project-diagram figcaption {
+    font-size: 14px;
+    font-weight: 650;
+  }
+
+  .flow-steps {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0 0 0 15px;
+    border-inline-start: 1px solid var(--accent);
+    list-style: none;
+  }
+
+  .flow-steps li {
+    position: relative;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .flow-steps li::before {
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    width: 16px;
+    height: 1px;
+    background: var(--accent);
+    content: "";
+  }
+
+  @media (max-width: 760px) {
+    .case-study,
+    .project-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .project-row {
+      gap: 12px;
+      padding: 20px 0;
+    }
+  }
+</style>
